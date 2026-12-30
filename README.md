@@ -14,6 +14,13 @@ Stage: public.
 | [`blueprints/parallel-isolated-eval-runner`](blueprints/parallel-isolated-eval-runner/README.md) | `ampoule`, `belljar`, `touchmark` | Fanning out competing candidate patches concurrently from one warm VM (`ampoule swarm --writable`) into isolated CoW clones, grading each in isolation, and selecting the winner with signed per-clone receipts |
 | [`blueprints/spile-egress-guard`](blueprints/spile-egress-guard/README.md) | `spile` | Using `spile` standalone as a secret-substituting egress allowlist proxy with any sandbox, container, or CI runner |
 
+## Wave 2 Blueprints
+
+| Blueprint | Building blocks | What it demonstrates |
+|---|---|---|
+| [`blueprints/hardware-aware-model-launcher`](blueprints/hardware-aware-model-launcher/README.md) | `recipebook`, `recipebook-fit`, `damper` | Inspecting GGUF headers without loading weights, predicting RAM and KV-cache fit before engine start, explaining shortfalls on tight budgets, and gating admission with crash-safe memory permits |
+| [`blueprints/local-parallel-rollouts`](blueprints/local-parallel-rollouts/README.md) | `ledgerbook`, `condenser`, `damper` | Running a 2-arm A/B evaluation under a shared memory budget, cutting noisy test logs while preserving every failure line, and verifying the two-sided Mann-Whitney U verdict |
+
 ## Prerequisites
 
 - **macOS on Apple silicon** for the `ampoule` / `belljar` VM blueprints.
@@ -37,6 +44,13 @@ Each blueprint creates a disposable project under `/tmp/`, runs completely offli
 - [**workroom**](https://github.com/chrysopoet/workroom) — Cross-tool project workspaces, per-product data directories, and live-process holds.
 - [**sequester**](https://github.com/chrysopoet/sequester) — Cross-platform process-tree supervisor and physical memory footprint measurement.
 - [**touchmark**](https://github.com/chrysopoet/touchmark) — Hash-chained Ed25519 + ML-DSA-65 signed audit records for Rust libraries.
+
+## Building blocks used in Wave 2
+
+- [**ledgerbook**](https://github.com/chrysopoet/ledgerbook) — Statistical benchmark and eval runner for commands and local AI models.
+- [**condenser**](https://github.com/chrysopoet/condenser) — Deterministic pipe filter that cuts command output noise while keeping every error, panic, and traceback within a character budget.
+- [**recipebook**](https://github.com/chrysopoet/recipebook) — Model facts and pre-load RAM/KV-cache fit (`recipebook-fit`) for GGUF and MLX models.
+- [**damper**](https://github.com/chrysopoet/damper) — Machine-wide memory and disk admission budget with crash-safe lock permits and priority eviction hints.
 
 ## License
 

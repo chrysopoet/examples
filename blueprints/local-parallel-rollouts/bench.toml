@@ -1,0 +1,11 @@
+spec = 1
+measurement = "rollout-eval"
+group = "{arm}"
+output = "lines"
+timeout = "2m"
+repeat = 6
+
+command = ["sh", "rollout-worker.sh", "{arm}"]
+
+[grid]
+arm = ["baseline", "condensed"]
