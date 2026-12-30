@@ -1,4 +1,4 @@
-# chrysopoet-examples
+# chrysopoet/examples
 
 Runnable blueprints showing how to compose [Chrysopoet](https://github.com/chrysopoet) local-AI Rust building blocks into sandboxed coding agents, parallel evaluation harnesses, and policy-enforced egress proxies.
 
