@@ -1,0 +1,5 @@
+hosts = ["api.example.org"]
+
+[[secrets]]
+name = "DEMO_SECRET"
+hosts = ["api.example.org"]

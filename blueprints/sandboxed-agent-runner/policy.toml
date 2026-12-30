@@ -1,0 +1,15 @@
+# Example ampoule + spile VM policy for a coding agent.
+# Store the actual secret value in the macOS Keychain via:
+#   ampoule secret set API_TOKEN
+# The guest receives only an opaque placeholder; spile substitutes the real
+# credential on the host only on outbound HTTPS requests to api.example.org.
+
+memory_mib = 1024
+cpus = 2
+
+[network]
+hosts = ["api.example.org"]
+
+[[network.secrets]]
+name = "API_TOKEN"
+hosts = ["api.example.org"]
