@@ -1,3 +1,5 @@
+![examples — Start small with working examples.](docs/banner.png)
+
 # Chrysopoet Examples
 
 Runnable blueprints showing how to use and compose [Chrysopoet](https://github.com/chrysopoet) local-AI building blocks (`poet-*` / `poet <verb>`), organized from your first five minutes to advanced multi-block harnesses.
