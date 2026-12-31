@@ -1,7 +1,7 @@
-# Example ampoule + spile VM policy for a coding agent.
+# Example poet-sandbox + poet-proxy VM policy for a coding agent.
 # Store the actual secret value in the macOS Keychain via:
-#   ampoule secret set API_TOKEN
-# The guest receives only an opaque placeholder; spile substitutes the real
+#   poet-sandbox secret set API_TOKEN
+# The guest receives only an opaque placeholder; poet-proxy substitutes the real
 # credential on the host only on outbound HTTPS requests to api.example.org.
 
 memory_mib = 1024

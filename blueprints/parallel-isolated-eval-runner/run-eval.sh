@@ -1,26 +1,28 @@
 #!/bin/sh
 # Parallel Isolated Eval Runner blueprint:
 # Warms a single VM and forks 4 competing candidate fixes concurrently with
-# `ampoule swarm --writable`, grades them in isolation, and picks the winner.
+# `poet-sandbox swarm --writable`, grades them in isolation, and picks the winner.
 set -eu
 
-AMPOULE=${AMPOULE_BIN:-$(command -v ampoule)}
+SANDBOX=${POET_SANDBOX_BIN:-$(command -v poet-sandbox)}
 TMP=$(mktemp -d /tmp/chrysopoet-eval-runner.XXXXXX)
 DEMO_HOME="$TMP/home"
 PROJ="$TMP/project"
 
 cleanup() {
-  if [ -f "$DEMO_HOME/.chrysopoet/ampoule/store-id" ]; then
-    sid=$(cat "$DEMO_HOME/.chrysopoet/ampoule/store-id")
-    security delete-generic-password -s ampoule -a "${sid}/receipt-key-rfc10073" >/dev/null 2>&1 || true
+  if [ -f "$DEMO_HOME/.chrysopoet/poet-sandbox/store-id" ]; then
+    sid=$(cat "$DEMO_HOME/.chrysopoet/poet-sandbox/store-id")
+    security delete-generic-password -s poet-sandbox -a "${sid}/receipt-key-rfc10073" >/dev/null 2>&1 || true
   fi
   rm -rf "$TMP"
 }
 trap cleanup EXIT
 
-mkdir -p "$DEMO_HOME/.chrysopoet/ampoule" "$PROJ"
-if [ -d "$HOME/.chrysopoet/ampoule/toolchains" ]; then
-  ln -s "$HOME/.chrysopoet/ampoule/toolchains" "$DEMO_HOME/.chrysopoet/ampoule/toolchains"
+mkdir -p "$DEMO_HOME/.chrysopoet/poet-sandbox" "$PROJ"
+if [ -d "$HOME/.chrysopoet/poet-sandbox/toolchains" ]; then
+  ln -s "$HOME/.chrysopoet/poet-sandbox/toolchains" "$DEMO_HOME/.chrysopoet/poet-sandbox/toolchains"
+elif [ -d "$HOME/.chrysopoet/ampoule/toolchains" ]; then
+  ln -s "$HOME/.chrysopoet/ampoule/toolchains" "$DEMO_HOME/.chrysopoet/poet-sandbox/toolchains"
 fi
 
 cat > "$PROJ/calc.sh" <<'EOF'
@@ -51,7 +53,7 @@ printf '#!/bin/sh\nexit 99\n' > calc.sh && sh ./test.sh
 EOF
 
 echo "==> Running 4 competing candidate fixes concurrently in isolated CoW VM clones"
-HOME="$DEMO_HOME" "$AMPOULE" swarm --json --writable --timeout 30s \
+HOME="$DEMO_HOME" "$SANDBOX" swarm --json --writable --timeout 30s \
   --workspace "$PROJ" --inputs-file "$TMP/candidates.txt" -- /bin/sh > "$TMP/swarm.json"
 
 jq -r '.clones[] | "clone #\(.index): exit=\(.outcome.exit.code) changed=\(.changeset.changed | length) signed=\(.signature != null)"' "$TMP/swarm.json"

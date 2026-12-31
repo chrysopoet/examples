@@ -1,12 +1,12 @@
 #!/bin/sh
 # Hardware-Aware Model Launcher blueprint:
-# Inspects a model with recipebook without loading weights, predicts RAM/KV-cache
-# fit with recipebook-fit, verifies shortfall explanation on a tight budget, and
-# claims + releases a crash-safe memory permit via damper.
+# Inspects a model with poet-fit without loading weights, predicts RAM/KV-cache
+# fit with poet-fit-calc, verifies shortfall explanation on a tight budget, and
+# claims + releases a crash-safe memory permit via poet-budget.
 set -eu
 
-RECIPEBOOK=${RECIPEBOOK_BIN:-$(command -v recipebook)}
-DAMPER=${DAMPER_BIN:-$(command -v damper)}
+POET_FIT=${POET_FIT_BIN:-$(command -v poet-fit)}
+POET_BUDGET=${POET_BUDGET_BIN:-$(command -v poet-budget)}
 TMP=$(mktemp -d /tmp/chrysopoet-model-launcher.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -45,7 +45,7 @@ with open(sys.argv[1], "wb") as f:
 PY
 
 echo "==> 2. Inspecting model facts without loading weights"
-"$RECIPEBOOK" show "$TMP/model.gguf" --inspect --json > "$TMP/facts.json"
+"$POET_FIT" show "$TMP/model.gguf" --inspect --json > "$TMP/facts.json"
 jq -e '
   ([.facts[] | select(.fact == "architecture" and .value == "llama")] | length) == 1 and
   ([.facts[] | select(.fact == "trained_context" and .value == 4096)] | length) == 1 and
@@ -53,7 +53,7 @@ jq -e '
 ' "$TMP/facts.json" >/dev/null
 
 echo "==> 3. Finding largest fitting context for llama.cpp within an 8 GiB budget"
-"$RECIPEBOOK" fit "$TMP/model.gguf" --engine llama.cpp --budget 8GiB --json > "$TMP/fit.json"
+"$POET_FIT" fit "$TMP/model.gguf" --engine llama.cpp --budget 8GiB --json > "$TMP/fit.json"
 jq -e '
   .context == 4096 and
   .estimate.total_bytes > 0 and
@@ -62,28 +62,28 @@ jq -e '
 NEEDED_BYTES=$(jq -r '.estimate.total_bytes' "$TMP/fit.json")
 
 echo "==> 4. Verifying pre-load refusal diagnostics on an impossible 1 MiB budget"
-"$RECIPEBOOK" check "$TMP/model.gguf" --engine llama.cpp --context 4096 --budget 1MiB --explain --json > "$TMP/shortfall.json"
+"$POET_FIT" check "$TMP/model.gguf" --engine llama.cpp --context 4096 --budget 1MiB --explain --json > "$TMP/shortfall.json"
 jq -e '
   .result.fits == false and
   .shortfall_bytes > 0
 ' "$TMP/shortfall.json" >/dev/null
 
-echo "==> 5. Claiming a damper memory permit for ${NEEDED_BYTES} bytes"
-"$DAMPER" admit --pid "$$" --consumer model-launcher \
+echo "==> 5. Claiming a poet-budget memory permit for ${NEEDED_BYTES} bytes"
+"$POET_BUDGET" admit --pid "$$" --consumer model-launcher \
   --each-memory "${NEEDED_BYTES}B" --memory 16GiB --disk 100GiB --json > "$TMP/admit.json"
 PERMIT_ID=$(jq -r '.permit.id' "$TMP/admit.json")
 [ -n "$PERMIT_ID" ] && [ "$PERMIT_ID" != "null" ]
 
-"$DAMPER" list --memory 16GiB --disk 100GiB --json > "$TMP/list.json"
+"$POET_BUDGET" list --memory 16GiB --disk 100GiB --json > "$TMP/list.json"
 jq -e --arg id "$PERMIT_ID" '
   ([.permits[] | select(.id == $id and .consumer == "model-launcher")] | length) == 1
 ' "$TMP/list.json" >/dev/null
 
 echo "==> 6. Releasing permit $PERMIT_ID"
-"$DAMPER" release "$PERMIT_ID" --json >/dev/null
-"$DAMPER" list --memory 16GiB --disk 100GiB --json > "$TMP/list-after.json"
+"$POET_BUDGET" release "$PERMIT_ID" --json >/dev/null
+"$POET_BUDGET" list --memory 16GiB --disk 100GiB --json > "$TMP/list-after.json"
 jq -e --arg id "$PERMIT_ID" '
   ([.permits[] | select(.id == $id)] | length) == 0
 ' "$TMP/list-after.json" >/dev/null
 
-echo "PASS: hardware-aware-model-launcher inspected GGUF, fit 4096 ctx (${NEEDED_BYTES} B), and gated admission with damper"
+echo "PASS: hardware-aware-model-launcher inspected GGUF, fit 4096 ctx (${NEEDED_BYTES} B), and gated admission with poet-budget"

@@ -1,16 +1,16 @@
 #!/bin/sh
-# One rollout worker invoked by ledgerbook for the local-parallel-rollouts blueprint.
+# One rollout worker invoked by poet-eval for the local-parallel-rollouts blueprint.
 set -eu
 
 ARM="$1"
-CONDENSER=${CONDENSER_BIN:-$(command -v condenser)}
-DAMPER=${DAMPER_BIN:-$(command -v damper)}
+POET_FILTER=${POET_FILTER_BIN:-$(command -v poet-filter)}
+POET_BUDGET=${POET_BUDGET_BIN:-$(command -v poet-budget)}
 
-# Acquire a damper permit for this rollout worker and release it on exit.
-ADMIT=$("$DAMPER" admit --pid "$$" --consumer rollout-worker \
+# Acquire a poet-budget permit for this rollout worker and release it on exit.
+ADMIT=$("$POET_BUDGET" admit --pid "$$" --consumer rollout-worker \
   --each-memory 64MiB --memory 16GiB --disk 100GiB --json)
 PERMIT_ID=$(printf '%s' "$ADMIT" | jq -r '.permit.id')
-trap '"$DAMPER" release "$PERMIT_ID" >/dev/null 2>&1 || true' EXIT
+trap '"$POET_BUDGET" release "$PERMIT_ID" >/dev/null 2>&1 || true' EXIT
 
 # Generate a deterministic noisy cargo test log with 250 passing tests and 1 failure.
 RAW=$(python3 - <<'PY'
@@ -33,8 +33,8 @@ print("\n".join(lines))
 PY
 )
 
-if [ "$ARM" = "condensed" ]; then
-  OUT=$(printf '%s\n' "$RAW" | "$CONDENSER" filter --command "cargo test" --budget 400)
+if [ "$ARM" = "filtered" ]; then
+  OUT=$(printf '%s\n' "$RAW" | "$POET_FILTER" filter --command "cargo test" --budget 400)
 else
   OUT="$RAW"
 fi

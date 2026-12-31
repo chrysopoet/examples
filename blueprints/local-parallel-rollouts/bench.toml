@@ -8,4 +8,4 @@ repeat = 6
 command = ["sh", "rollout-worker.sh", "{arm}"]
 
 [grid]
-arm = ["baseline", "condensed"]
+arm = ["baseline", "filtered"]
