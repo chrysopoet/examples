@@ -4,12 +4,14 @@
 # refused locally by poet-proxy with an actionable policy_line decision.
 set -eu
 
-DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 POET_PROXY=${POET_PROXY_BIN:-$(command -v poet-proxy)}
 TMP=$(mktemp -d /tmp/chrysopoet-proxy-demo.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
 echo "==> Running child under poet-proxy with secret placeholder and default-deny egress"
+# Inner /bin/sh intentionally expands DEMO_SECRET and $code inside the single-quoted command.
+# shellcheck disable=SC2016
 DEMO_SECRET="super-secret-value-never-exposed-to-child" \
   "$POET_PROXY" run --policy "$DIR/network.toml" --json -- \
   /bin/sh -c '

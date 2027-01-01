@@ -1,15 +1,16 @@
-# Example poet-sandbox + poet-proxy VM policy for a coding agent.
+# Illustrative poet-sandbox + poet-proxy VM policy for a coding agent
+# (not loaded by run-demo.sh, which runs completely offline with zero config).
 # Store the actual secret value in the macOS Keychain via:
 #   poet-sandbox secret set API_TOKEN
+# Then pass this policy to a run via:
+#   poet-sandbox run --policy policy.toml -- <command>
 # The guest receives only an opaque placeholder; poet-proxy substitutes the real
 # credential on the host only on outbound HTTPS requests to api.example.org.
 
 memory_mib = 1024
 cpus = 2
-
-[network]
 hosts = ["api.example.org"]
 
-[[network.secrets]]
+[[secrets]]
 name = "API_TOKEN"
 hosts = ["api.example.org"]
