@@ -25,13 +25,13 @@ Then try any single building block immediately:
 poet sandbox run -- sh -c 'echo hello > note.txt' && poet sandbox diff
 
 # 2. Cut noisy test output to the failures
-cargo test 2>&1 | poet filter
+cargo test 2>&1 | poet filter filter --command "cargo test"
 
 # 3. Check if a GGUF/MLX model fits your RAM before loading it
-poet fit model.gguf
+poet fit check model.gguf --context 4k
 
 # 4. Compare two commands with a statistical verdict
-poet eval quick --a 'sleep 0.05' --b 'sleep 0.02'
+poet eval quick 'sleep 0.05' 'sleep 0.02'
 
 # 5. Run a command with an outbound allowlist proxy
 poet proxy run --allow api.example.org -- curl -s https://api.example.org
@@ -66,8 +66,8 @@ Want to go even deeper? Compose the Rust library crates directly:
 ## Prerequisites
 
 - **macOS on Apple silicon** for the `poet-sandbox` / `poet-vm` VM blueprints.
-- Install the starter bundle via Homebrew (`brew install chrysopoet/tap/poet`) or point `POET_SANDBOX_BIN`, `POET_PROXY_BIN`, `POET_FIT_BIN`, `POET_EVAL_BIN`, `POET_FILTER_BIN`, and `POET_BUDGET_BIN` at local builds.
-- `jq` and `git` on `PATH`.
+- Install the starter bundle via Homebrew (`brew install chrysopoet/tap/poet`, plus `brew install chrysopoet/tap/poet-budget` for the budget-gated blueprints) or point `POET_SANDBOX_BIN`, `POET_PROXY_BIN`, `POET_FIT_BIN`, `POET_EVAL_BIN`, `POET_FILTER_BIN`, and `POET_BUDGET_BIN` at local builds.
+- `jq`, `git`, `python3`, and `curl` on `PATH`.
 
 ## Verify all blueprints
 

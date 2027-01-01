@@ -4,26 +4,17 @@
 # `poet-sandbox swarm --writable`, grades them in isolation, and picks the winner.
 set -eu
 
+DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+# shellcheck source-path=SCRIPTDIR source=../../scripts/sandbox-env.sh disable=SC1091
+. "$DIR/../../scripts/sandbox-env.sh"
+
 SANDBOX=${POET_SANDBOX_BIN:-$(command -v poet-sandbox)}
 TMP=$(mktemp -d /tmp/chrysopoet-eval-runner.XXXXXX)
 DEMO_HOME="$TMP/home"
 PROJ="$TMP/project"
 
-cleanup() {
-  if [ -f "$DEMO_HOME/.chrysopoet/poet-sandbox/store-id" ]; then
-    sid=$(cat "$DEMO_HOME/.chrysopoet/poet-sandbox/store-id")
-    security delete-generic-password -s poet-sandbox -a "${sid}/receipt-key-rfc10073" >/dev/null 2>&1 || true
-  fi
-  rm -rf "$TMP"
-}
-trap cleanup EXIT
-
-mkdir -p "$DEMO_HOME/.chrysopoet/poet-sandbox" "$PROJ"
-if [ -d "$HOME/.chrysopoet/poet-sandbox/toolchains" ]; then
-  ln -s "$HOME/.chrysopoet/poet-sandbox/toolchains" "$DEMO_HOME/.chrysopoet/poet-sandbox/toolchains"
-elif [ -d "$HOME/.chrysopoet/ampoule/toolchains" ]; then
-  ln -s "$HOME/.chrysopoet/ampoule/toolchains" "$DEMO_HOME/.chrysopoet/poet-sandbox/toolchains"
-fi
+sandbox_prepare_home "$DEMO_HOME" "$TMP"
+mkdir -p "$PROJ"
 
 cat > "$PROJ/calc.sh" <<'EOF'
 #!/bin/sh

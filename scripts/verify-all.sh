@@ -2,7 +2,7 @@
 # Verifies all enabled Chrysopoet blueprints end-to-end.
 set -eu
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
 
 if [ -n "${POET_SANDBOX_BIN:-}" ] || command -v poet-sandbox >/dev/null 2>&1; then
   echo "=== 1/5 Sandboxed Agent Runner ==="
