@@ -10,7 +10,7 @@ Demonstrates composing [`chrysopoet/fit`](https://github.com/chrysopoet/fit) (`p
 2. Runs `poet-fit show --inspect --json` to read file facts (`architecture`, `trained_context`, `cache_bytes_per_token`) without loading the model.
 3. Runs `poet-fit fit --engine llama.cpp --budget 8GiB --json` to pick the largest fitting context and compute the exact predicted byte total.
 4. Runs `poet-fit check --budget 1MiB --explain --json` to demonstrate actionable pre-load shortfall diagnostics before starting any engine.
-5. Claims a machine-wide memory permit for the predicted bytes from `poet-budget admit` (in an isolated temporary home directory), verifies the active permit in `poet-budget list --json`, and releases it cleanly via `poet-budget release`.
+5. Claims a machine-wide memory permit for the predicted bytes from `poet-budget admit` (in an isolated temporary home directory), verifies the active permit in `poet-budget status --json`, and releases it cleanly via `poet-budget release`.
 
 ## Run
 
