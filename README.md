@@ -48,8 +48,8 @@ Or run the standalone egress blueprint:
 | Blueprint | Building blocks | What it demonstrates |
 |---|---|---|
 | [`blueprints/sandboxed-agent-runner`](blueprints/sandboxed-agent-runner/README.md) | `poet-sandbox`, `poet-vm`, `poet-proxy`, `poet-seal` | Zero-config copy-on-write VM execution, reviewable `diff`/`apply`, bash-level `checkpoint`/`rewind`, compound shell commands (`poet-sandbox exec`), default-deny egress policy, and signed receipt verification |
-| [`blueprints/hardware-aware-model-launcher`](blueprints/hardware-aware-model-launcher/README.md) | `poet-fit`, `poet-fit-calc`, `velis` | Inspecting GGUF headers without loading weights, predicting RAM and KV-cache fit before engine start, explaining shortfalls on tight budgets, and gating admission with crash-safe memory permits (`velis budget`) |
-| [`blueprints/local-parallel-rollouts`](blueprints/local-parallel-rollouts/README.md) | `poet-eval`, `poet-filter`, `velis` | Running a 2-arm A/B evaluation under a shared memory budget (`velis budget`), cutting noisy test logs while preserving every failure line, and verifying the two-sided Mann-Whitney U verdict |
+| [`blueprints/hardware-aware-model-launcher`](blueprints/hardware-aware-model-launcher/README.md) | `poet-fit`, `poet-fit-calc`, `order` | Inspecting GGUF headers without loading weights, predicting RAM and KV-cache fit before engine start, explaining shortfalls on tight budgets, and gating admission with crash-safe memory permits (`order budget`) |
+| [`blueprints/local-parallel-rollouts`](blueprints/local-parallel-rollouts/README.md) | `poet-eval`, `poet-filter`, `order` | Running a 2-arm A/B evaluation under a shared memory budget (`order budget`), cutting noisy test logs while preserving every failure line, and verifying the two-sided Mann-Whitney U verdict |
 
 ### Level 3 — Advanced & weird experiments (swarms, custom harnesses, Rust crates)
 
@@ -60,13 +60,13 @@ Or run the standalone egress blueprint:
 Want to go even deeper? Compose the Rust library crates directly:
 - [`chrysopoet/vm`](https://github.com/chrysopoet/vm) (`poet-vm`) — embed a kernel-less Linux process VM in your own Rust harness.
 - [`chrysopoet/workspace`](https://github.com/chrysopoet/workspace) (`poet-workspace`) — cross-tool project workspaces and live-process holds.
-- [`ordinith/velis`](https://github.com/ordinith/velis) (`velis` / `velis-process` / `velis-core`) — OS-independent process-tree supervision, physical memory tracking, and machine-wide memory/disk admission permits.
+- [`ordinith/order`](https://github.com/ordinith/order) (`order` / `order-process` / `order-core`) — OS-independent process-tree supervision, physical memory tracking, and machine-wide memory/disk admission permits.
 - [`chrysopoet/seal`](https://github.com/chrysopoet/seal) (`poet-seal`) — hash-chained Ed25519 + ML-DSA-65 signed audit records.
 
 ## Prerequisites
 
 - **macOS on Apple silicon** for the `poet-sandbox` / `poet-vm` VM blueprints.
-- Install the starter bundle via Homebrew (`brew install chrysopoet/tap/poet`, plus `velis` for the budget-gated blueprints) or point `POET_SANDBOX_BIN`, `POET_PROXY_BIN`, `POET_FIT_BIN`, `POET_EVAL_BIN`, `POET_FILTER_BIN`, and `VELIS_BIN` at local builds.
+- Install the starter bundle via Homebrew (`brew install chrysopoet/tap/poet`, plus `order` for the budget-gated blueprints) or point `POET_SANDBOX_BIN`, `POET_PROXY_BIN`, `POET_FIT_BIN`, `POET_EVAL_BIN`, `POET_FILTER_BIN`, and `ORDER_BIN` at local builds.
 - `jq`, `git`, `python3`, and `curl` on `PATH`.
 
 ## Verify all blueprints
@@ -91,7 +91,7 @@ Each blueprint creates a disposable project under `/tmp/`, runs completely offli
 - [**chrysopoet/vm**](https://github.com/chrysopoet/vm) (`poet-vm`) — No-guest-kernel Linux process VM and snapshot-image toolkit in Rust.
 - [**chrysopoet/workspace**](https://github.com/chrysopoet/workspace) (`poet-workspace`) — Cross-tool project workspaces, per-product data directories, and live-process holds.
 - [**chrysopoet/seal**](https://github.com/chrysopoet/seal) (`poet-seal`) — Hash-chained Ed25519 + ML-DSA-65 signed audit records for Rust libraries.
-- [**ordinith/velis**](https://github.com/ordinith/velis) (`velis`) — OS-independent process-tree supervision, reversible OS interventions, and machine-wide memory/disk admission permits (`velis budget`).
+- [**ordinith/order**](https://github.com/ordinith/order) (`order`) — OS-independent process-tree supervision, reversible OS interventions, and machine-wide memory/disk admission permits (`order budget`).
 
 ## License
 
