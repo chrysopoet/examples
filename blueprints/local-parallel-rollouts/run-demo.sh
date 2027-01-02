@@ -1,15 +1,15 @@
 #!/bin/sh
 # Local Parallel Rollouts blueprint:
-# Runs a 2-arm A/B experiment via poet-eval with velis-budget-gated workers and
+# Runs a 2-arm A/B experiment via poet-eval with order-budget-gated workers and
 # poet-filter output filtering, then verifies the Mann-Whitney U verdict.
 set -eu
 
 DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 POET_EVAL=${POET_EVAL_BIN:-$(command -v poet-eval)}
 POET_FILTER=${POET_FILTER_BIN:-$(command -v poet-filter)}
-VELIS=${VELIS_BIN:-$(command -v velis)}
+ORDER=${ORDER_BIN:-$(command -v order)}
 export POET_FILTER_BIN="$POET_FILTER"
-export VELIS_BIN="$VELIS"
+export ORDER_BIN="$ORDER"
 
 TMP=$(mktemp -d /tmp/chrysopoet-rollouts.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
