@@ -2,11 +2,11 @@
 # Hardware-Aware Model Launcher blueprint:
 # Inspects a model with poet-fit without loading weights, predicts RAM/KV-cache
 # fit, verifies shortfall explanation on a tight budget, and claims + releases
-# a crash-safe memory permit via poet-budget.
+# a crash-safe memory permit via velis budget.
 set -eu
 
 POET_FIT=${POET_FIT_BIN:-$(command -v poet-fit)}
-POET_BUDGET=${POET_BUDGET_BIN:-$(command -v poet-budget)}
+VELIS=${VELIS_BIN:-$(command -v velis)}
 TMP=$(mktemp -d /tmp/chrysopoet-model-launcher.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -68,22 +68,22 @@ jq -e '
   .shortfall_bytes > 0
 ' "$TMP/shortfall.json" >/dev/null
 
-echo "==> 5. Claiming a poet-budget memory permit for ${NEEDED_BYTES} bytes"
-"$POET_BUDGET" admit --pid "$$" --consumer model-launcher \
+echo "==> 5. Claiming a velis budget memory permit for ${NEEDED_BYTES} bytes"
+"$VELIS" budget admit --pid "$$" --consumer model-launcher \
   --each-memory "${NEEDED_BYTES}B" --memory 16GiB --disk 100GiB --json > "$TMP/admit.json"
 PERMIT_ID=$(jq -r '.permit.id' "$TMP/admit.json")
 [ -n "$PERMIT_ID" ] && [ "$PERMIT_ID" != "null" ]
 
-"$POET_BUDGET" status --memory 16GiB --disk 100GiB --json > "$TMP/status.json"
+"$VELIS" budget status --memory 16GiB --disk 100GiB --json > "$TMP/status.json"
 jq -e --arg id "$PERMIT_ID" '
   ([.permits[] | select(.id == $id and .consumer == "model-launcher")] | length) == 1
 ' "$TMP/status.json" >/dev/null
 
 echo "==> 6. Releasing permit $PERMIT_ID"
-"$POET_BUDGET" release "$PERMIT_ID" --json >/dev/null
-"$POET_BUDGET" status --memory 16GiB --disk 100GiB --json > "$TMP/status-after.json"
+"$VELIS" budget release "$PERMIT_ID" --json >/dev/null
+"$VELIS" budget status --memory 16GiB --disk 100GiB --json > "$TMP/status-after.json"
 jq -e --arg id "$PERMIT_ID" '
   ([.permits[] | select(.id == $id)] | length) == 0
 ' "$TMP/status-after.json" >/dev/null
 
-echo "PASS: hardware-aware-model-launcher inspected GGUF, fit 4096 ctx (${NEEDED_BYTES} B), and gated admission with poet-budget"
+echo "PASS: hardware-aware-model-launcher inspected GGUF, fit 4096 ctx (${NEEDED_BYTES} B), and gated admission with velis budget"

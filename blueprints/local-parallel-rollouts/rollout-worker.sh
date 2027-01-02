@@ -4,13 +4,13 @@ set -eu
 
 ARM="$1"
 POET_FILTER=${POET_FILTER_BIN:-$(command -v poet-filter)}
-POET_BUDGET=${POET_BUDGET_BIN:-$(command -v poet-budget)}
+VELIS=${VELIS_BIN:-$(command -v velis)}
 
-# Acquire a poet-budget permit for this rollout worker and release it on exit.
-ADMIT=$("$POET_BUDGET" admit --pid "$$" --consumer rollout-worker \
+# Acquire a velis budget permit for this rollout worker and release it on exit.
+ADMIT=$("$VELIS" budget admit --pid "$$" --consumer rollout-worker \
   --each-memory 64MiB --memory 16GiB --disk 100GiB --json)
 PERMIT_ID=$(printf '%s' "$ADMIT" | jq -r '.permit.id')
-trap '"$POET_BUDGET" release "$PERMIT_ID" >/dev/null 2>&1 || true' EXIT
+trap '"$VELIS" budget release "$PERMIT_ID" >/dev/null 2>&1 || true' EXIT
 
 # Generate a deterministic noisy cargo test log with 250 passing tests and 1 failure.
 RAW=$(python3 - <<'PY'
