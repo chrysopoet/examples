@@ -22,20 +22,20 @@ else
 fi
 
 if { [ -n "${POET_FIT_BIN:-}" ] || command -v poet-fit >/dev/null 2>&1; } && \
-   { [ -n "${POET_BUDGET_BIN:-}" ] || command -v poet-budget >/dev/null 2>&1; }; then
+   { [ -n "${VELIS_BIN:-}" ] || command -v velis >/dev/null 2>&1; }; then
   echo "=== 4/5 Hardware-Aware Model Launcher ==="
   "$ROOT/blueprints/hardware-aware-model-launcher/run-demo.sh"
 else
-  echo "=== 4/5 Hardware-Aware Model Launcher (skipped: install poet-fit & poet-budget or set POET_FIT_BIN/POET_BUDGET_BIN) ==="
+  echo "=== 4/5 Hardware-Aware Model Launcher (skipped: install poet-fit & velis or set POET_FIT_BIN/VELIS_BIN) ==="
 fi
 
 if { [ -n "${POET_EVAL_BIN:-}" ] || command -v poet-eval >/dev/null 2>&1; } && \
    { [ -n "${POET_FILTER_BIN:-}" ] || command -v poet-filter >/dev/null 2>&1; } && \
-   { [ -n "${POET_BUDGET_BIN:-}" ] || command -v poet-budget >/dev/null 2>&1; }; then
+   { [ -n "${VELIS_BIN:-}" ] || command -v velis >/dev/null 2>&1; }; then
   echo "=== 5/5 Local Parallel Rollouts ==="
   "$ROOT/blueprints/local-parallel-rollouts/run-demo.sh"
 else
-  echo "=== 5/5 Local Parallel Rollouts (skipped: install poet-eval, poet-filter & poet-budget or set POET_*_BIN) ==="
+  echo "=== 5/5 Local Parallel Rollouts (skipped: install poet-eval, poet-filter & velis or set POET_*_BIN/VELIS_BIN) ==="
 fi
 
 echo "ALL ENABLED BLUEPRINTS PASSED"
