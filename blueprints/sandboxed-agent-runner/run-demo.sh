@@ -31,7 +31,7 @@ HOME="$DEMO_HOME" "$SANDBOX" receipt verify --json --file "$TMP/run.json" | jq -
 # Host tree is still untouched before apply:
 [ ! -e "$PROJ/note.txt" ]
 HOME="$DEMO_HOME" "$SANDBOX" diff --workspace "$PROJ" | grep -q 'hello from isolated VM'
-HOME="$DEMO_HOME" "$SANDBOX" apply --yes --workspace "$PROJ" >/dev/null
+HOME="$DEMO_HOME" "$SANDBOX" apply --workspace "$PROJ" >/dev/null
 grep -qx 'hello from isolated VM' "$PROJ/note.txt"
 
 echo "==> 2. Bash-level checkpoint and rewind"
@@ -46,7 +46,7 @@ if HOME="$DEMO_HOME" "$SANDBOX" diff --workspace "$PROJ" | grep -q 'broken.tmp';
   echo "expected broken.tmp to be rewound" >&2
   exit 1
 fi
-HOME="$DEMO_HOME" "$SANDBOX" discard --yes --workspace "$PROJ" >/dev/null
+HOME="$DEMO_HOME" "$SANDBOX" discard --workspace "$PROJ" >/dev/null
 
 echo "==> 3. Compound shell pipeline via poet-sandbox exec"
 (

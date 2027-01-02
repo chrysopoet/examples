@@ -1,8 +1,8 @@
 #!/bin/sh
 # Hardware-Aware Model Launcher blueprint:
 # Inspects a model with poet-fit without loading weights, predicts RAM/KV-cache
-# fit with poet-fit-calc, verifies shortfall explanation on a tight budget, and
-# claims + releases a crash-safe memory permit via poet-budget.
+# fit, verifies shortfall explanation on a tight budget, and claims + releases
+# a crash-safe memory permit via poet-budget.
 set -eu
 
 POET_FIT=${POET_FIT_BIN:-$(command -v poet-fit)}
@@ -74,16 +74,16 @@ echo "==> 5. Claiming a poet-budget memory permit for ${NEEDED_BYTES} bytes"
 PERMIT_ID=$(jq -r '.permit.id' "$TMP/admit.json")
 [ -n "$PERMIT_ID" ] && [ "$PERMIT_ID" != "null" ]
 
-"$POET_BUDGET" list --memory 16GiB --disk 100GiB --json > "$TMP/list.json"
+"$POET_BUDGET" status --memory 16GiB --disk 100GiB --json > "$TMP/status.json"
 jq -e --arg id "$PERMIT_ID" '
   ([.permits[] | select(.id == $id and .consumer == "model-launcher")] | length) == 1
-' "$TMP/list.json" >/dev/null
+' "$TMP/status.json" >/dev/null
 
 echo "==> 6. Releasing permit $PERMIT_ID"
 "$POET_BUDGET" release "$PERMIT_ID" --json >/dev/null
-"$POET_BUDGET" list --memory 16GiB --disk 100GiB --json > "$TMP/list-after.json"
+"$POET_BUDGET" status --memory 16GiB --disk 100GiB --json > "$TMP/status-after.json"
 jq -e --arg id "$PERMIT_ID" '
   ([.permits[] | select(.id == $id)] | length) == 0
-' "$TMP/list-after.json" >/dev/null
+' "$TMP/status-after.json" >/dev/null
 
 echo "PASS: hardware-aware-model-launcher inspected GGUF, fit 4096 ctx (${NEEDED_BYTES} B), and gated admission with poet-budget"
